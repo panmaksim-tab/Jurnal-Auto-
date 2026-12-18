@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Jurnal auto</title>
+<meta name="claude:search" content="Aplicație simplă pentru jurnalul mașinii: înregistrezi alimentările, vezi consumul mediu la 100 km și costul pe kilometru, urmărești reminderele de service (ulei, filtre, frâne) și datele de expirare pentru ITP și RCA. Datele rămân în browserul telefonului. Seamănă cu un carnet de bord sau o aplicație de fuel log.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a5bd6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f0f1ef;--surface:#ffffff;--ink:#1b1f23;--mute:#5d666e;--line:#d6d9dc;--accent:#0a5bd6;--accent-ink:#ffffff;--ok:#1d7a46;--warn:#b26a00;--bad:#b3261e;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--surface:#1e2327;--ink:#e8eaec;--mute:#9aa4ac;--line:#323a40;--accent:#6aa8ff;--accent-ink:#0b1a30;--ok:#59c98a;--warn:#f0b04a;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--surface:#1e2327;--ink:#e8eaec;--mute:#9aa4ac;--line:#323a40;--accent:#6aa8ff;--accent-ink:#0b1a30;--ok:#59c98a;--warn:#f0b04a;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 2px}
+h2{font:600 18px/1.2 Barlow,sans-serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.gauge{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;text-align:center}
+.gauge svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.arc-bg{stroke:var(--line)}
+.arc{stroke:var(--accent);transition:stroke-dashoffset .5s ease}
+.big{font:700 56px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:-58px;position:relative}
+.unit{color:var(--mute);font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.stats b{display:block;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.stats span{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;margin:20px 0 14px;border-bottom:1px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 4px;font:600 16px Barlow,sans-serif;color:var(--mute);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel[hidden]{display:none}
+form,.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input,textarea{width:100%;font:500 16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+input:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.btn{font:600 16px Barlow,sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 16px;cursor:pointer;width:100%;margin-top:12px}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);width:auto;margin:0;padding:8px 12px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:600}
+.row .m{color:var(--mute);font-size:14px}
+.row .r{text-align:right;white-space:nowrap}
+.del{background:none;border:0;color:var(--mute);font:500 13px Barlow,sans-serif;padding:6px;cursor:pointer}
+.del[data-armed]{color:var(--bad);font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.empty{color:var(--mute);padding:6px 0}
+details{margin-top:18px}
+summary{cursor:pointer;color:var(--mute);padding:6px 0}
+textarea{height:110px;font:400 13px ui-monospace,monospace;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Jurnal auto</h1>
+<p class="sub" id="sub">Consum, costuri și service într-un singur loc.</p>
+
+<section class="gauge" aria-label="Consum mediu">
+<svg viewBox="0 0 200 110" aria-hidden="true">
+<path class="arc-bg" d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke-width="12" stroke-linecap="round"/>
+<path id="arc" class="arc" d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+</svg>
+<div class="big" id="avg">–</div>
+<div class="unit">l / 100 km, consum mediu</div>
+<div class="stats">
+<div><b id="s-last">–</b><span>ultimul plin</span></div>
+<div><b id="s-ckm">–</b><span>lei / km</span></div>
+<div><b id="s-month">–</b><span>lei luna aceasta</span></div>
+</div>
+</section>
+
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="t-fill" aria-selected="true" aria-controls="p-fill">Alimentări</button>
+<button class="tab" role="tab" id="t-svc" aria-selected="false" aria-controls="p-svc">Service</button>
+</div>
+
+<section class="panel" id="p-fill" role="tabpanel" aria-labelledby="t-fill">
+<form id="f-fill" autocomplete="off">
+<div class="grid">
+<div><label for="d">Data</label><input id="d" type="date" required></div>
+<div><label for="km">Kilometraj total</label><input id="km" type="number" inputmode="numeric" min="0" required></div>
+<div><label for="l">Litri</label><input id="l" type="number" inputmode="decimal" step="0.01" min="0.1" required></div>
+<div><label for="p">Preț pe litru (lei)</label><input id="p" type="number" inputmode="decimal" step="0.01" min="0.1" required></div>
+</div>
+<button class="btn" type="submit">Salvează alimentarea</button>
+<p class="hint">Consumul se calculează între două alimentări făcute cu rezervorul plin.</p>
+</form>
+<div class="card" id="list-fill"></div>
+</section>
+
+<section class="panel" id="p-svc" role="tabpanel" aria-labelledby="t-svc" hidden>
+<div class="card">
+<h2>Acte la zi</h2>
+<div class="grid">
+<div><label for="itp">ITP expiră la</label><input id="itp" type="date"></div>
+<div><label for="rca">RCA expiră la</label><input id="rca" type="date"></div>
+</div>
+<p class="hint" id="docs-st" role="status"></p>
+</div>
+<div class="card">
+<label for="odo">Kilometraj actual</label>
+<input id="odo" type="number" inputmode="numeric" min="0" placeholder="Implicit: ultima alimentare">
+</div>
+<div class="card" id="list-svc"></div>
+<form id="f-svc" autocomplete="off">
+<h2>Adaugă un reminder</h2>
+<div class="grid">
+<div><label for="sn">Nume</label><input id="sn" type="text" required maxlength="40"></div>
+<div><label for="si">La fiecare (km)</label><input id="si" type="number" inputmode="numeric" min="100" required></div>
+</div>
+<button class="btn" type="submit">Adaugă reminderul</button>
+</form>
+</section>
+
+<details>
+<summary>Copie de rezervă</summary>
+<p class="hint">Datele sunt păstrate doar în acest browser. Exportă-le ca să le poți muta sau recupera.</p>
+<textarea id="bk" aria-label="Date exportate" spellcheck="false"></textarea>
+<div class="acts">
+<button class="btn alt" id="b-exp" type="button">Exportă</button>
+<button class="btn alt" id="b-imp" type="button">Importă</button>
+</div>
+<p class="hint" id="bk-msg" role="status"></p>
+</details>
+</main>
+
+<script>
+(function(){
+var KEY='jurnal_auto_v1';
+var S={fills:[],odo:null,services:[
+{id:1,name:'Ulei motor și filtru de ulei (505.01)',interval:15000,last:null},
+{id:2,name:'Filtru de aer',interval:30000,last:null},
+{id:3,name:'Filtru de motorină',interval:30000,last:null},
+{id:4,name:'Filtru de habitaclu',interval:15000,last:null},
+{id:5,name:'Curea distribuție, rolă și pompă de apă',interval:100000,last:null},
+{id:6,name:'Ulei și filtru Haldex (4Motion)',interval:40000,last:null},
+{id:7,name:'Plăcuțe de frână',interval:40000,last:null},
+{id:8,name:'Anvelope (rotație/verificare)',interval:10000,last:null}]};
+var DEF=JSON.parse(JSON.stringify(S.services));
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.fills&&p.services)S=p;}}catch(e){}
+if(S.services.length===4&&S.services[0].name==='Schimb ulei și filtru de ulei'&&S.services.every(function(x){return x.last==null;})){S.services=JSON.parse(JSON.stringify(DEF));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function n(v,d){return Number(v).toLocaleString('ro-RO',{minimumFractionDigits:d||0,maximumFractionDigits:d===undefined?1:d});}
+function nextId(a){return a.reduce(function(m,x){return Math.max(m,x.id);},0)+1;}
+function asc(){return S.fills.slice().sort(function(a,b){return a.km-b.km;});}
+function curKm(){if(S.odo!=null&&S.odo!=='')return Number(S.odo);var a=asc();return a.length?a[a.length-1].km:0;}
+
+function stats(){
+var a=asc(),L=0,C=0,D=0,per={};
+for(var i=1;i<a.length;i++){
+var dist=a[i].km-a[i-1].km;if(dist<=0)continue;
+L+=a[i].l;C+=a[i].l*a[i].p;D+=dist;per[a[i].id]=a[i].l/dist*100;
+}
+var last=a.length>1?per[a[a.length-1].id]:null;
+var now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),m=0;
+S.fills.forEach(function(f){if(f.date&&f.date.slice(0,7)===ym)m+=f.l*f.p;});
+return {avg:D>0?L/D*100:null,ckm:D>0?C/D:null,last:last,per:per,month:m};
+}
+
+function renderTop(){
+var s=stats();
+$('avg').textContent=s.avg==null?'–':n(s.avg,1);
+$('s-last').textContent=s.last==null?'–':n(s.last,1);
+$('s-ckm').textContent=s.ckm==null?'–':n(s.ckm,2);
+$('s-month').textContent=S.fills.length?n(s.month,0):'–';
+var frac=s.avg==null?0:Math.max(0,Math.min(1,(s.avg-4)/8));
+$('arc').setAttribute('stroke-dashoffset',String(267*(1-frac)));
+$('sub').textContent=S.fills.length>1?'Pe baza a '+(S.fills.length-1)+' parcursuri între alimentări.':'Adaugă cel puțin două alimentări ca să vezi consumul.';
+var w=[];['itp','rca'].forEach(function(k){var d=S.docs?daysLeft(S.docs[k]):null;if(d!=null&&d<=30)w.push(k.toUpperCase()+(d<0?' a expirat':' expiră în '+d+' zile'));});
+if(w.length)$('sub').textContent=w.join(' · ')+'. Vezi tab-ul Service.';
+}
+
+function renderFills(){
+var box=$('list-fill'),s=stats(),a=asc().reverse();
+if(!a.length){box.innerHTML='<p class="empty">Nicio alimentare încă. Completează formularul de mai sus.</p>';return;}
+box.innerHTML=a.map(function(f){
+var c=s.per[f.id];
+return '<div class="row"><div><div class="t">'+esc(f.date)+' · '+n(f.km,0)+' km</div><div class="m">'+n(f.l,2)+' l × '+n(f.p,2)+' lei = '+n(f.l*f.p,2)+' lei</div></div>'+
+'<div class="r"><div class="t">'+(c==null?'–':n(c,1)+' l/100')+'</div><button class="del" data-del="'+f.id+'" type="button">Șterge</button></div></div>';
+}).join('');
+}
+
+function daysLeft(s){if(!s)return null;var t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(s+'T00:00:00')-t)/86400000);}
+function docTxt(name,s){var d=daysLeft(s);if(d==null)return name+': nesetat';var c=d<0?'bad':d<=30?'warn':'ok';var t=d<0?'expirat de '+(-d)+' zile':d===0?'expiră azi':'mai sunt '+d+' zile';return '<span class="'+c+'">'+name+': '+t+'</span>';}
+function renderDocs(){if(!S.docs)S.docs={itp:null,rca:null};$('itp').value=S.docs.itp||'';$('rca').value=S.docs.rca||'';$('docs-st').innerHTML=docTxt('ITP',S.docs.itp)+'<br>'+docTxt('RCA',S.docs.rca);}
+
+function renderSvc(){
+var box=$('list-svc'),km=curKm();
+renderDocs();
+$('odo').value=S.odo==null?'':S.odo;
+if(!S.services.length){box.innerHTML='<p class="empty">Niciun reminder. Adaugă unul mai jos.</p>';return;}
+box.innerHTML=S.services.map(function(x){
+var st,cls,txt;
+if(x.last==null){cls='warn';txt='Nemarcat încă';}
+else{
+var left=x.last+x.interval-km;
+if(left<0){cls='bad';txt='Depășit cu '+n(-left,0)+' km';}
+else if(left<=1000){cls='warn';txt='Mai sunt '+n(left,0)+' km';}
+else{cls='ok';txt='Mai sunt '+n(left,0)+' km';}
+}
+return '<div class="row"><div><div class="t">'+esc(x.name)+'</div><div class="m '+cls+'">'+txt+' · la fiecare '+n(x.interval,0)+' km</div></div>'+
+'<div class="r"><button class="btn alt" data-done="'+x.id+'" type="button">Făcut acum</button><br><button class="del" data-delsvc="'+x.id+'" type="button">Șterge</button></div></div>';
+}).join('');
+}
+
+function renderAll(){renderTop();renderFills();renderSvc();}
+
+function arm(b,fn){
+if(b.hasAttribute('data-armed')){fn();return;}
+b.setAttribute('data-armed','1');var old=b.textContent;b.textContent='Sigur?';
+setTimeout(function(){if(b.isConnected){b.removeAttribute('data-armed');b.textContent=old;}},3000);
+}
+
+$('d').value=new Date().toISOString().slice(0,10);
+
+$('f-fill').addEventListener('submit',function(e){
+e.preventDefault();
+var f={id:nextId(S.fills),date:$('d').value,km:Number($('km').value),l:Number($('l').value),p:Number($('p').value)};
+if(!(f.km>=0&&f.l>0&&f.p>0))return;
+S.fills.push(f);S.odo=null;save();
+$('km').value='';$('l').value='';renderAll();
+});
+
+$('f-svc').addEventListener('submit',function(e){
+e.preventDefault();
+var name=$('sn').value.trim(),iv=Number($('si').value);
+if(!name||!(iv>0))return;
+S.services.push({id:nextId(S.services),name:name,interval:iv,last:curKm()});
+save();$('sn').value='';$('si').value='';renderSvc();
+});
+
+$('odo').addEventListener('change',function(){
+var v=$('odo').value;S.odo=v===''?null:Number(v);save();renderSvc();
+});
+
+$('list-fill').addEventListener('click',function(e){
+var b=e.target.closest('[data-del]');if(!b)return;
+arm(b,function(){var id=Number(b.getAttribute('data-del'));S.fills=S.fills.filter(function(f){return f.id!==id;});save();renderAll();});
+});
+
+$('list-svc').addEventListener('click',function(e){
+var d=e.target.closest('[data-done]'),r=e.target.closest('[data-delsvc]');
+if(d){var id=Number(d.getAttribute('data-done'));S.services.forEach(function(x){if(x.id===id)x.last=curKm();});save();renderSvc();}
+if(r){arm(r,function(){var id=Number(r.getAttribute('data-delsvc'));S.services=S.services.filter(function(x){return x.id!==id;});save();renderSvc();});}
+});
+
+['itp','rca'].forEach(function(k){$(k).addEventListener('change',function(){if(!S.docs)S.docs={itp:null,rca:null};S.docs[k]=$(k).value||null;save();renderDocs();renderTop();});});
+
+function tab(which){
+var f=which==='fill';
+$('p-fill').hidden=!f;$('p-svc').hidden=f;
+$('t-fill').setAttribute('aria-selected',String(f));$('t-svc').setAttribute('aria-selected',String(!f));
+if(!f)renderSvc();
+}
+$('t-fill').addEventListener('click',function(){tab('fill');});
+$('t-svc').addEventListener('click',function(){tab('svc');});
+
+$('b-exp').addEventListener('click',function(){
+$('bk').value=JSON.stringify(S);$('bk-msg').textContent='Copiază textul de mai sus și păstrează-l într-o notiță.';
+});
+$('b-imp').addEventListener('click',function(){
+try{
+var p=JSON.parse($('bk').value);
+if(!p||!Array.isArray(p.fills)||!Array.isArray(p.services))throw 0;
+S=p;save();renderAll();$('bk-msg').textContent='Datele au fost importate.';
+}catch(e){$('bk-msg').textContent='Textul nu este valid. Lipește exact datele exportate.';}
+});
+
+renderAll();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
